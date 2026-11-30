@@ -376,5 +376,315 @@
   })();
 </script>
 <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit" async></script>
+
+<!-- GOLD_INFO_DRAGON_ADMIN_PANEL_V1 -->
+<style>
+  #gidAdminEntry{position:fixed;left:16px;top:16px;z-index:10001;border:1px solid rgba(220,177,91,.55);background:#111827;color:#f5d58b;border-radius:999px;padding:8px 13px;font:700 12px/1.2 system-ui,sans-serif;letter-spacing:.08em;box-shadow:0 6px 24px #0004;cursor:pointer}
+  #gidAdminPanel[hidden]{display:none!important}
+  #gidAdminPanel{position:fixed;inset:0;z-index:10000;background:rgba(3,7,18,.78);backdrop-filter:blur(8px);display:grid;place-items:center;padding:16px;font-family:system-ui,sans-serif;color:#f7f4ed}
+  #gidAdminCard{width:min(760px,100%);max-height:min(90vh,900px);overflow:auto;background:#111827;border:1px solid rgba(220,177,91,.35);border-radius:18px;box-shadow:0 24px 80px #0009;padding:22px}
+  #gidAdminCard h2{margin:0;color:#f3d28b;font-size:21px}
+  #gidAdminCard p{color:#cbd5e1;font-size:13px;line-height:1.6}
+  #gidAdminCard input{box-sizing:border-box;width:100%;border:1px solid #475569;background:#0b1220;color:#fff;border-radius:9px;padding:11px 12px;margin:6px 0 12px;font:inherit}
+  #gidAdminCard button{border:1px solid #80632f;background:#d6ad63;color:#171717;border-radius:9px;padding:9px 13px;font-weight:700;cursor:pointer}
+  #gidAdminCard button.secondary{background:#1e293b;color:#f1d69b;border-color:#475569}
+  #gidAdminCard button:disabled{opacity:.55;cursor:not-allowed}
+  #gidAdminStatus{min-height:22px;color:#f3d28b;font-size:13px;margin:10px 0}
+  #gidAdminToolbar{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0;padding:12px;background:#0b1220;border:1px solid #334155;border-radius:12px}
+  #gidAdminToolbar button{padding:7px 10px;font-size:13px}
+  #gidAdminHelp{font-size:12px;color:#94a3b8}
+  #gidAdminCard .gidAdminRow{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+  #gidAdminCard .gidAdminActions{display:flex;gap:8px;flex-wrap:wrap}
+  body.gid-admin-editing main{outline:2px dashed rgba(214,173,99,.8);outline-offset:-5px;cursor:text}
+  body.gid-admin-editing main :focus{outline:1px dashed #d6ad63}
+  @media(max-width:600px){#gidAdminEntry{top:10px;left:10px;padding:7px 10px}#gidAdminCard{padding:16px}}
+</style>
+<button id="gidAdminEntry" type="button" aria-label="Open administrator panel">ADMIN</button>
+<div id="gidAdminPanel" hidden>
+  <section id="gidAdminCard" role="dialog" aria-modal="true" aria-labelledby="gidAdminTitle">
+    <div class="gidAdminRow">
+      <h2 id="gidAdminTitle">GOLD INFO DRAGON · Admin</h2>
+      <button id="gidAdminClose" class="secondary" type="button">Close</button>
+    </div>
+    <p>Secure administrator access by email verification. Only the authorized administrator email can edit this website.</p>
+    <div id="gidAdminLogin">
+      <label for="gidAdminEmail">Administrator email</label>
+      <input id="gidAdminEmail" type="email" value="ebidarya630@gmail.com" readonly autocomplete="username">
+      <button id="gidSendOtp" type="button">Send verification code</button>
+      <div id="gidOtpStep" hidden>
+        <label for="gidOtpCode">6-digit email code</label>
+        <input id="gidOtpCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Enter the code">
+        <button id="gidVerifyOtp" type="button">Verify and enter</button>
+      </div>
+    </div>
+    <div id="gidAdminEditor" hidden>
+      <div class="gidAdminRow">
+        <strong id="gidAdminSignedIn">Administrator authenticated</strong>
+        <button id="gidSignOut" class="secondary" type="button">Sign out</button>
+      </div>
+      <p>Editing mode is enabled on the page behind this panel. Select text or click inside the page, then use the tools below. Images and documents are uploaded to secure site storage.</p>
+      <div id="gidAdminToolbar">
+        <button type="button" data-gid-command="bold" title="Bold"><b>B</b></button>
+        <button type="button" data-gid-command="italic" title="Italic"><i>I</i></button>
+        <button type="button" data-gid-command="underline" title="Underline"><u>U</u></button>
+        <button type="button" id="gidFontDown" title="Decrease font size">A−</button>
+        <button type="button" id="gidFontUp" title="Increase font size">A+</button>
+        <button type="button" id="gidInsertLink">Insert link</button>
+        <button type="button" id="gidImageButton">Insert image</button>
+        <button type="button" id="gidFileButton">Upload file / link</button>
+        <input id="gidImageInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
+        <input id="gidFileInput" type="file" accept=".pdf,.txt,.zip,.doc,.docx,.xls,.xlsx,.ppt,.pptx,image/jpeg,image/png,image/webp,image/gif" hidden>
+      </div>
+      <div class="gidAdminActions">
+        <button type="button" id="gidSaveDraft" class="secondary">Save draft</button>
+        <button type="button" id="gidPublish">Publish changes</button>
+      </div>
+      <p id="gidAdminHelp">Changes are stored in the separate GOLD INFO DRAGON database. Public visitors see only published content.</p>
+    </div>
+    <div id="gidAdminStatus" role="status" aria-live="polite"></div>
+  </section>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
+<script>
+(function(){
+  'use strict';
+  const SUPABASE_URL = 'https://zgbzrcvfwmopjdnhxwrs.supabase.co';
+  const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_TUGlIo59F8IT5v12iqv6rw_5T5xV7DW';
+  const ADMIN_EMAIL = 'ebidarya630@gmail.com';
+  const BUCKET = 'gold-info-media';
+  const client = window.supabase && window.supabase.createClient
+    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY)
+    : null;
+  const $ = id => document.getElementById(id);
+  const panel = $('gidAdminPanel');
+  const main = document.querySelector('main');
+  let savedRange = null;
+  let editorReady = false;
+
+  function status(message, isError){
+    $('gidAdminStatus').textContent = message || '';
+    $('gidAdminStatus').style.color = isError ? '#fca5a5' : '#f3d28b';
+  }
+  function cleanHtml(html){
+    if(!window.DOMPurify) return '';
+    return window.DOMPurify.sanitize(html, {
+      USE_PROFILES:{html:true},
+      ADD_ATTR:['class','id','style','data-fa','data-en','target','rel','aria-label','role']
+    });
+  }
+  function setEditing(enabled){
+    document.body.classList.toggle('gid-admin-editing', enabled);
+    if(main) main.contentEditable = enabled ? 'true' : 'false';
+  }
+  function rememberSelection(){
+    const selection=window.getSelection();
+    if(selection && selection.rangeCount) savedRange=selection.getRangeAt(0).cloneRange();
+  }
+  function restoreSelection(){
+    if(!savedRange) return;
+    const selection=window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(savedRange);
+  }
+  function insertNode(node){
+    restoreSelection();
+    const selection=window.getSelection();
+    if(selection && selection.rangeCount){
+      const range=selection.getRangeAt(0);
+      range.deleteContents();
+      range.insertNode(node);
+      range.setStartAfter(node);
+      range.collapse(true);
+      selection.removeAllRanges();
+      selection.addRange(range);
+    }else if(main){ main.appendChild(node); }
+  }
+  async function loadPublished(){
+    if(!client || !main || !window.DOMPurify) return;
+    const result=await client.from('site_content').select('body_html')
+      .eq('content_key','homepage-html').eq('language','en')
+      .eq('is_published',true).maybeSingle();
+    if(!result.error && result.data && result.data.body_html){
+      main.innerHTML=cleanHtml(result.data.body_html);
+    }
+  }
+  async function showEditor(user){
+    $('gidAdminLogin').hidden=true;
+    $('gidAdminEditor').hidden=false;
+    $('gidAdminSignedIn').textContent='Signed in: '+ADMIN_EMAIL;
+    setEditing(true);
+    editorReady=true;
+    const result=await client.from('site_content').select('body_html,is_published')
+      .eq('content_key','homepage-html').eq('language','en').maybeSingle();
+    if(result.error){status('Could not load saved draft: '+result.error.message,true);return;}
+    if(result.data && result.data.body_html && main){
+      main.innerHTML=cleanHtml(result.data.body_html);
+      status(result.data.is_published ? 'Published version loaded. You can edit and publish a new version.' : 'Draft loaded. Publish it when ready.');
+    }else{
+      status('Editor ready. Select text on the page and start editing.');
+    }
+  }
+  async function checkSession(){
+    if(!client) return;
+    const result=await client.auth.getSession();
+    const user=result.data && result.data.session && result.data.session.user;
+    if(user && String(user.email||'').toLowerCase()===ADMIN_EMAIL){
+      await showEditor(user);
+    }
+  }
+  async function sendOtp(){
+    if(!client){status('Authentication library could not load. Refresh the page and try again.',true);return;}
+    const email=$('gidAdminEmail').value.trim().toLowerCase();
+    if(email!==ADMIN_EMAIL){status('This email is not authorized.',true);return;}
+    $('gidSendOtp').disabled=true;
+    status('Sending a one-time verification code…');
+    const result=await client.auth.signInWithOtp({
+      email:ADMIN_EMAIL,
+      options:{shouldCreateUser:true}
+    });
+    $('gidSendOtp').disabled=false;
+    if(result.error){status(result.error.message,true);return;}
+    $('gidOtpStep').hidden=false;
+    status('If email delivery is configured, a one-time code has been sent to '+ADMIN_EMAIL+'.');
+  }
+  async function verifyOtp(){
+    const token=$('gidOtpCode').value.replace(/\D/g,'').slice(0,6);
+    if(token.length!==6){status('Enter the complete 6-digit code.',true);return;}
+    $('gidVerifyOtp').disabled=true;
+    const result=await client.auth.verifyOtp({email:ADMIN_EMAIL,token:token,type:'email'});
+    $('gidVerifyOtp').disabled=false;
+    if(result.error){status(result.error.message,true);return;}
+    const user=result.data && result.data.user;
+    if(!user || String(user.email||'').toLowerCase()!==ADMIN_EMAIL){
+      await client.auth.signOut();
+      status('Access denied. This account is not the authorized administrator.',true);
+      return;
+    }
+    await showEditor(user);
+  }
+  async function uploadFile(file, asImage){
+    if(!client || !file) return;
+    if(file.size>50*1024*1024){status('File exceeds the 50 MB limit.',true);return;}
+    const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,'-').slice(-100) || 'upload';
+    const path='uploads/'+Date.now()+'-'+safeName;
+    status('Uploading '+file.name+'…');
+    const result=await client.storage.from(BUCKET).upload(path,file,{cacheControl:'3600',upsert:false,contentType:file.type||'application/octet-stream'});
+    if(result.error){status('Upload failed: '+result.error.message,true);return;}
+    const urlResult=client.storage.from(BUCKET).getPublicUrl(result.data.path);
+    const url=urlResult.data.publicUrl;
+    if(asImage){
+      const img=document.createElement('img');
+      img.src=url; img.alt=file.name; img.loading='lazy';
+      img.style.maxWidth='100%'; img.style.height='auto';
+      insertNode(img);
+    }else{
+      const link=document.createElement('a');
+      link.href=url; link.target='_blank'; link.rel='noopener noreferrer';
+      link.textContent=file.name;
+      insertNode(link);
+    }
+    status('Upload complete. Save or publish your page changes.');
+  }
+  async function saveContent(publish){
+    if(!client || !main){status('Editor is unavailable.',true);return;}
+    const {data:authData,error:authError}=await client.auth.getUser();
+    const user=authData && authData.user;
+    if(authError || !user || String(user.email||'').toLowerCase()!==ADMIN_EMAIL){
+      status('Your administrator session is not valid. Sign in again.',true);return;
+    }
+    const safe=cleanHtml(main.innerHTML);
+    if(!safe){status('Content sanitizer is unavailable. Nothing was saved.',true);return;}
+    status(publish ? 'Publishing changes…' : 'Saving draft…');
+    const result=await client.from('site_content').upsert({
+      content_key:'homepage-html',
+      language:'en',
+      title:'GOLD INFO DRAGON homepage',
+      body_html:safe,
+      body_text:main.innerText,
+      is_published:!!publish,
+      updated_by:user.id,
+      sort_order:0
+    },{onConflict:'content_key'});
+    if(result.error){status('Save failed: '+result.error.message,true);return;}
+    status(publish ? 'Changes published successfully.' : 'Draft saved. Visitors will continue to see the last published version.');
+  }
+  function adjustFont(delta){
+    const selection=window.getSelection();
+    if(!selection || !selection.rangeCount || selection.isCollapsed){status('Select some text first to change its size.');return;}
+    const range=selection.getRangeAt(0);
+    const parent=range.commonAncestorContainer.nodeType===1 ? range.commonAncestorContainer : range.commonAncestorContainer.parentElement;
+    const current=parseFloat(window.getComputedStyle(parent).fontSize)||16;
+    const span=document.createElement('span');
+    span.style.fontSize=Math.max(10,Math.min(48,current+delta))+'px';
+    span.appendChild(range.extractContents());
+    range.insertNode(span);
+    selection.removeAllRanges();
+    const next=document.createRange();next.selectNodeContents(span);selection.addRange(next);
+  }
+  $('gidAdminEntry').addEventListener('click',()=>{
+    panel.hidden=false;
+    status(client ? 'Enter the authorized email and request a verification code.' : 'Authentication could not load. Check your connection and refresh.',!client);
+  });
+  $('gidAdminClose').addEventListener('click',()=>{panel.hidden=true;});
+  panel.addEventListener('click',event=>{if(event.target===panel)panel.hidden=true;});
+  $('gidSendOtp').addEventListener('click',sendOtp);
+  $('gidVerifyOtp').addEventListener('click',verifyOtp);
+  $('gidOtpCode').addEventListener('keydown',event=>{if(event.key==='Enter')verifyOtp();});
+  $('gidSignOut').addEventListener('click',async()=>{
+    if(client) await client.auth.signOut();
+    setEditing(false);editorReady=false;
+    $('gidAdminEditor').hidden=true;$('gidAdminLogin').hidden=false;$('gidOtpStep').hidden=true;$('gidOtpCode').value='';
+    status('You have been signed out.');
+  });
+  document.querySelectorAll('[data-gid-command]').forEach(button=>{
+    button.addEventListener('mousedown',rememberSelection);
+    button.addEventListener('click',()=>{document.execCommand(button.dataset.gidCommand,false,null);});
+  });
+  $('gidFontDown').addEventListener('mousedown',rememberSelection);
+  $('gidFontDown').addEventListener('click',()=>adjustFont(-2));
+  $('gidFontUp').addEventListener('mousedown',rememberSelection);
+  $('gidFontUp').addEventListener('click',()=>adjustFont(2));
+  $('gidInsertLink').addEventListener('mousedown',rememberSelection);
+  $('gidInsertLink').addEventListener('click',()=>{
+    const value=prompt('Enter a link (https://, http:// or mailto:):');
+    if(!value)return;
+    try{
+      const url=new URL(value);
+      if(!['https:','http:','mailto:'].includes(url.protocol))throw new Error('Unsupported protocol');
+      restoreSelection();document.execCommand('createLink',false,url.href);
+    }catch(error){status('Please enter a valid web or email link.',true);}
+  });
+  $('gidImageButton').addEventListener('mousedown',rememberSelection);
+  $('gidImageButton').addEventListener('click',()=>{$('gidImageInput').click();});
+  $('gidFileButton').addEventListener('mousedown',rememberSelection);
+  $('gidFileButton').addEventListener('click',()=>{$('gidFileInput').click();});
+  $('gidImageInput').addEventListener('change',event=>{
+    const file=event.target.files && event.target.files[0];if(file)uploadFile(file,true);event.target.value='';
+  });
+  $('gidFileInput').addEventListener('change',event=>{
+    const file=event.target.files && event.target.files[0];if(file)uploadFile(file,false);event.target.value='';
+  });
+  $('gidSaveDraft').addEventListener('click',()=>saveContent(false));
+  $('gidPublish').addEventListener('click',()=>saveContent(true));
+  if(client){
+    client.auth.onAuthStateChange((event,session)=>{
+      const user=session && session.user;
+      if(event==='SIGNED_OUT'){
+        setEditing(false);editorReady=false;
+        $('gidAdminEditor').hidden=true;$('gidAdminLogin').hidden=false;
+      }else if(user && String(user.email||'').toLowerCase()===ADMIN_EMAIL && !editorReady){
+        showEditor(user);
+      }
+    });
+    loadPublished().catch(()=>{});
+    checkSession().catch(()=>{});
+  }else{
+    status('Supabase client could not be initialized.',true);
+  }
+})();
+</script>
+<!-- /GOLD_INFO_DRAGON_ADMIN_PANEL_V1 -->
+
 </body>
 </html>
