@@ -384,6 +384,7 @@
   #gidAdminDock[hidden]{display:none!important}
   #gidAdminDock{position:fixed;z-index:9999;left:12px;right:12px;bottom:12px;max-width:900px;margin:auto;padding:10px 12px;background:rgba(17,24,39,.97);border:1px solid rgba(220,177,91,.55);border-radius:15px;box-shadow:0 12px 40px #0009;backdrop-filter:blur(10px);color:#f7f4ed}
   #gidAdminDock #gidAdminEditor{display:block}
+  #gidAdminDock #gidAdminEditor[hidden]{display:none!important}
   #gidAdminDock #gidAdminEditor>p{margin:8px 0;font-size:12px}
   #gidAdminDock #gidAdminToolbar{margin:8px 0}
   #gidAdminDock .gidAdminActions{margin-top:8px}
@@ -687,12 +688,11 @@
         setEditing(false);editorReady=false;
         const editor=$('gidAdminEditor');editor.hidden=true;$('gidAdminPanel').appendChild(editor);$('gidAdminDock').hidden=true;
         $('gidAdminLogin').hidden=false;
-      }else if(user && String(user.email||'').toLowerCase()===ADMIN_EMAIL && !editorReady){
+      }else if(event==='SIGNED_IN' && user && String(user.email||'').toLowerCase()===ADMIN_EMAIL && !editorReady){
         showEditor(user);
       }
     });
-    loadPublished().catch(()=>{});
-    checkSession().catch(()=>{});
+    (async()=>{await loadPublished();await checkSession();})().catch(()=>{});
   }else{
     status('Supabase client could not be initialized.',true);
   }
