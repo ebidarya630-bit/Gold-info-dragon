@@ -315,7 +315,7 @@
     </div>
   </section>
 </main>
-<footer><div class="container footer-row"><div class="footer-brand">GOLD INFO DRAGON</div><div data-fa="مهم نیست کسی کمکت کنه، از صفر شروع کن تا موفقیت." data-en="Start from zero and keep going until you succeed."></div><div>© <span id="year">2026</span> GOLD DRAGON</div></div></footer>
+<footer><div class="container footer-row"><div class="footer-brand">GOLD INFO DRAGON</div><div data-fa="مهم نیست کسی کمکت کنه، از صفر شروع کن تا موفقیت." data-en="Start from zero and keep going until you succeed."></div><div>© <span id="year">2026</span> GOLD DRAGON</div><button id="gidAdminEntry" type="button" aria-label="Administrator access">ADMIN ACCESS</button></div></footer>
 <script>
   function googleTranslateElementInit(){
     new google.translate.TranslateElement({pageLanguage:'en',autoDisplay:false},'google_translate_element');
@@ -379,7 +379,9 @@
 
 <!-- GOLD_INFO_DRAGON_ADMIN_PANEL_V2_FILE_AUTH -->
 <style>
-  #gidAdminEntry{position:fixed;left:16px;top:16px;z-index:10001;border:1px solid rgba(220,177,91,.55);background:#111827;color:#f5d58b;border-radius:999px;padding:8px 13px;font:700 12px/1.2 system-ui,sans-serif;letter-spacing:.08em;box-shadow:0 6px 24px #0004;cursor:pointer}
+  #gidAdminEntry{border:1px solid rgba(220,177,91,.4);background:transparent;color:#cdb477;border-radius:999px;padding:6px 11px;font:700 10px/1.2 system-ui,sans-serif;letter-spacing:.07em;cursor:pointer;opacity:.72;transition:opacity .2s,border-color .2s}
+  #gidAdminEntry:hover{opacity:1;border-color:rgba(220,177,91,.85)}
+  .footer-row #gidAdminEntry{margin-inline-start:auto}
   #gidAdminPanel[hidden],#gidAdminDock[hidden]{display:none!important}
   #gidAdminDock{position:fixed;z-index:9999;left:12px;right:12px;bottom:12px;max-width:900px;margin:auto;padding:10px 12px;background:rgba(17,24,39,.97);border:1px solid rgba(220,177,91,.55);border-radius:15px;box-shadow:0 12px 40px #0009;backdrop-filter:blur(10px);color:#f7f4ed}
   #gidAdminDock #gidAdminEditor{display:block}
@@ -403,7 +405,7 @@
   #gidAdminCard .gidAdminActions{display:flex;gap:8px;flex-wrap:wrap}
   body.gid-admin-editing main{outline:2px dashed rgba(214,173,99,.8);outline-offset:-5px;cursor:text}
   body.gid-admin-editing main :focus{outline:1px dashed #d6ad63}
-  @media(max-width:600px){#gidAdminEntry{top:10px;left:10px;padding:7px 10px}#gidAdminCard{padding:16px}}
+  @media(max-width:600px){#gidAdminEntry{padding:7px 10px}#gidAdminCard{padding:16px}}
 </style>
 <button id="gidAdminEntry" type="button" aria-label="Open administrator panel">ADMIN</button>
 <div id="gidAdminPanel" hidden>
@@ -414,7 +416,7 @@
       <label for="gidAdminFile">Select your administrator file</label>
       <input id="gidAdminFile" type="file" accept=".py,text/x-python">
       <button id="gidVerifyFile" type="button">Verify file and enter</button>
-      <p id="gidAdminHelp">Required filename: <strong>GOLD_INFO_DRAGON_ADMIN.py</strong>. Keep this file private. Anyone who obtains it can access the administrator panel.</p>
+      <p id="gidAdminHelp">Required filename: <strong>GID-DRAGON-7K4Q9M2X-ROOT-ACCESS.py</strong>. Keep this file private. Anyone who obtains it can access the administrator panel.</p>
     </div>
     <div id="gidAdminEditor" hidden>
       <div class="gidAdminRow"><strong id="gidAdminSignedIn">Administrator file verified</strong><button id="gidSignOut" class="secondary" type="button">Sign out</button></div>
@@ -449,6 +451,24 @@
   const BUCKET='gold-info-media';
   const client=window.supabase&&window.supabase.createClient?window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY):null;
   const $=id=>document.getElementById(id);
+  const adminEntryLabels={
+    en:'ADMIN ACCESS',fa:'ورود مدیر',ru:'ВХОД АДМИНИСТРАТОРА',tg:'ВОРИДИ АДМИН',
+    ko:'관리자 로그인',ja:'管理者ログイン','zh-CN':'管理员入口',es:'ACCESO ADMIN',
+    fr:'ACCÈS ADMIN',ar:'دخول المسؤول',de:'ADMIN-ZUGANG',pt:'ACESSO ADMIN',
+    hi:'एडमिन प्रवेश',tr:'YÖNETİCİ GİRİŞİ',it:'ACCESSO ADMIN',nl:'BEHEERDERSLOGIN',
+    pl:'DOSTĘP ADMINA',uk:'ВХІД АДМІНІСТРАТОРА',bn:'অ্যাডমিন প্রবেশ',
+    id:'AKSES ADMIN',th:'เข้าสู่ระบบผู้ดูแล',vi:'QUẢN TRỊ VIÊN'
+  };
+  function updateAdminEntryLanguage(){
+    const selector=$('languageSelect');
+    const entry=$('gidAdminEntry');
+    if(!entry)return;
+    const code=selector?selector.value:'en';
+    entry.textContent=adminEntryLabels[code]||adminEntryLabels.en;
+    entry.setAttribute('aria-label',entry.textContent);
+  }
+  updateAdminEntryLanguage();
+  $('languageSelect')?.addEventListener('change',updateAdminEntryLanguage);
   const panel=$('gidAdminPanel');
   const main=document.querySelector('main');
   let savedRange=null;
@@ -529,7 +549,7 @@
   async function verifyFile(){
     const file=$('gidAdminFile').files&&$('gidAdminFile').files[0];
     if(!file){status('Select the administrator .py file first.',true);return;}
-    if(file.name!=='GOLD_INFO_DRAGON_ADMIN.py'){status('Incorrect filename. Select GOLD_INFO_DRAGON_ADMIN.py.',true);return;}
+    if(file.name!=='GID-DRAGON-7K4Q9M2X-ROOT-ACCESS.py'){status('Incorrect filename. Select GID-DRAGON-7K4Q9M2X-ROOT-ACCESS.py.',true);return;}
     if(file.size<1||file.size>300000){status('The selected file has an invalid size.',true);return;}
     if(!window.crypto||!crypto.subtle){status('Secure file verification is unavailable in this browser.',true);return;}
     $('gidVerifyFile').disabled=true;
