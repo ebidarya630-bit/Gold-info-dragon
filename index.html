@@ -492,7 +492,7 @@
   async function adminRequest(action,payload){
     const response=await fetch(EDGE_URL,{
       method:'POST',
-      headers:{'Content-Type':'application/json'},
+      headers:{'Content-Type':'application/json','apikey':SUPABASE_PUBLISHABLE_KEY},
       body:JSON.stringify(Object.assign({action:action,fileHash:adminCredential},payload||{}))
     });
     const result=await response.json().catch(()=>({}));
@@ -539,7 +539,7 @@
       const digest=await crypto.subtle.digest('SHA-256',bytes);
       const fileHash=Array.from(new Uint8Array(digest)).map(b=>b.toString(16).padStart(2,'0')).join('');
       const response=await fetch(EDGE_URL,{
-        method:'POST',headers:{'Content-Type':'application/json'},
+        method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_PUBLISHABLE_KEY},
         body:JSON.stringify({action:'verify',fileHash:fileHash})
       });
       const result=await response.json().catch(()=>({}));
@@ -558,7 +558,7 @@
     form.append('file',file,file.name);
     status('Uploading '+file.name+'…');
     try{
-      const response=await fetch(EDGE_URL,{method:'POST',body:form});
+      const response=await fetch(EDGE_URL,{method:'POST',headers:{'apikey':SUPABASE_PUBLISHABLE_KEY},body:form});
       const result=await response.json().catch(()=>({}));
       if(!response.ok||!result.ok)throw new Error(result.error||'Upload failed.');
       if(asImage){
