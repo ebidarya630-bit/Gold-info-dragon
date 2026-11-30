@@ -205,7 +205,26 @@
 <footer><div class="container footer-row"><div class="footer-brand">GOLD INFO DRAGON</div><div data-fa="مهم نیست کسی کمکت کنه، از صفر شروع کن تا موفقیت." data-en="Start from zero and keep going until you succeed."></div><div>© <span id="year">2026</span> GOLD DRAGON</div></div></footer>
 <script>
   function googleTranslateElementInit(){
-    new google.translate.TranslateElement({pageLanguage:'en',includedLanguages:'fa,ru,tg,ko,ja,zh-CN,es,fr,ar,de,pt,hi,tr,it,nl,pl,uk,bn,id,th,vi',autoDisplay:false},'google_translate_element');
+    new google.translate.TranslateElement({pageLanguage:'en',autoDisplay:false},'google_translate_element');
+    const selector=document.getElementById('languageSelect');
+    let attempts=0;
+    const languageLoader=setInterval(()=>{
+      const combo=document.querySelector('.goog-te-combo');
+      if(combo && combo.options.length>1){
+        const current=selector.value||'en';
+        selector.innerHTML='';
+        const english=document.createElement('option');
+        english.value='en';english.textContent='English';selector.appendChild(english);
+        Array.from(combo.options).forEach(option=>{
+          if(!option.value || option.value==='en')return;
+          const item=document.createElement('option');
+          item.value=option.value;item.textContent=option.textContent;
+          selector.appendChild(item);
+        });
+        selector.value=current;
+        clearInterval(languageLoader);
+      }else if(++attempts>60){clearInterval(languageLoader);}
+    },250);
   }
   (function(){
     const selector=document.getElementById('languageSelect');
