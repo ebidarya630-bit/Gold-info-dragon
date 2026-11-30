@@ -381,6 +381,12 @@
 <style>
   #gidAdminEntry{position:fixed;left:16px;top:16px;z-index:10001;border:1px solid rgba(220,177,91,.55);background:#111827;color:#f5d58b;border-radius:999px;padding:8px 13px;font:700 12px/1.2 system-ui,sans-serif;letter-spacing:.08em;box-shadow:0 6px 24px #0004;cursor:pointer}
   #gidAdminPanel[hidden]{display:none!important}
+  #gidAdminDock[hidden]{display:none!important}
+  #gidAdminDock{position:fixed;z-index:9999;left:12px;right:12px;bottom:12px;max-width:900px;margin:auto;padding:10px 12px;background:rgba(17,24,39,.97);border:1px solid rgba(220,177,91,.55);border-radius:15px;box-shadow:0 12px 40px #0009;backdrop-filter:blur(10px);color:#f7f4ed}
+  #gidAdminDock #gidAdminEditor{display:block}
+  #gidAdminDock #gidAdminEditor>p{margin:8px 0;font-size:12px}
+  #gidAdminDock #gidAdminToolbar{margin:8px 0}
+  #gidAdminDock .gidAdminActions{margin-top:8px}
   #gidAdminPanel{position:fixed;inset:0;z-index:10000;background:rgba(3,7,18,.78);backdrop-filter:blur(8px);display:grid;place-items:center;padding:16px;font-family:system-ui,sans-serif;color:#f7f4ed}
   #gidAdminCard{width:min(760px,100%);max-height:min(90vh,900px);overflow:auto;background:#111827;border:1px solid rgba(220,177,91,.35);border-radius:18px;box-shadow:0 24px 80px #0009;padding:22px}
   #gidAdminCard h2{margin:0;color:#f3d28b;font-size:21px}
@@ -444,6 +450,7 @@
     <div id="gidAdminStatus" role="status" aria-live="polite"></div>
   </section>
 </div>
+<div id="gidAdminDock" hidden></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
 <script>
@@ -510,11 +517,16 @@
     }
   }
   async function showEditor(user){
+    if(editorReady){panel.hidden=true;return;}
+    editorReady=true;
     $('gidAdminLogin').hidden=true;
-    $('gidAdminEditor').hidden=false;
+    const editor=$('gidAdminEditor');
+    editor.hidden=false;
+    $('gidAdminDock').hidden=false;
+    $('gidAdminDock').appendChild(editor);
     $('gidAdminSignedIn').textContent='Signed in: '+ADMIN_EMAIL;
     setEditing(true);
-    editorReady=true;
+    panel.hidden=true;
     const result=await client.from('site_content').select('body_html,is_published')
       .eq('content_key','homepage-html').eq('language','en').maybeSingle();
     if(result.error){status('Could not load saved draft: '+result.error.message,true);return;}
@@ -624,7 +636,7 @@
   }
   $('gidAdminEntry').addEventListener('click',()=>{
     panel.hidden=false;
-    status(client ? 'Enter the authorized email and request a verification code.' : 'Authentication could not load. Check your connection and refresh.',!client);
+    status(editorReady ? 'Administrator editor is active. Use the floating toolbar at the bottom of the page.' : (client ? 'Enter the authorized email and request a verification code.' : 'Authentication could not load. Check your connection and refresh.'),!client);
   });
   $('gidAdminClose').addEventListener('click',()=>{panel.hidden=true;});
   panel.addEventListener('click',event=>{if(event.target===panel)panel.hidden=true;});
@@ -634,7 +646,8 @@
   $('gidSignOut').addEventListener('click',async()=>{
     if(client) await client.auth.signOut();
     setEditing(false);editorReady=false;
-    $('gidAdminEditor').hidden=true;$('gidAdminLogin').hidden=false;$('gidOtpStep').hidden=true;$('gidOtpCode').value='';
+    const editor=$('gidAdminEditor');editor.hidden=true;$('gidAdminPanel').appendChild(editor);$('gidAdminDock').hidden=true;
+    $('gidAdminLogin').hidden=false;$('gidOtpStep').hidden=true;$('gidOtpCode').value='';
     status('You have been signed out.');
   });
   document.querySelectorAll('[data-gid-command]').forEach(button=>{
@@ -672,7 +685,8 @@
       const user=session && session.user;
       if(event==='SIGNED_OUT'){
         setEditing(false);editorReady=false;
-        $('gidAdminEditor').hidden=true;$('gidAdminLogin').hidden=false;
+        const editor=$('gidAdminEditor');editor.hidden=true;$('gidAdminPanel').appendChild(editor);$('gidAdminDock').hidden=true;
+        $('gidAdminLogin').hidden=false;
       }else if(user && String(user.email||'').toLowerCase()===ADMIN_EMAIL && !editorReady){
         showEditor(user);
       }
