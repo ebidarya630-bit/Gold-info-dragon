@@ -416,7 +416,7 @@
       <label for="gidAdminFile">Select your administrator file</label>
       <input id="gidAdminFile" type="file" accept=".py,text/x-python">
       <button id="gidVerifyFile" type="button">Verify file and enter</button>
-      <p id="gidAdminHelp">Required filename: <strong>GID-DRAGON-7K4Q9M2X-ROOT-ACCESS.py</strong>. Keep this file private. Anyone who obtains it can access the administrator panel.</p>
+      <p id="gidAdminHelp">The file name does not matter. The private file is checked by its contents. Keep it secure; anyone who obtains a valid copy may access the administrator panel.</p>
     </div>
     <div id="gidAdminEditor" hidden>
       <div class="gidAdminRow"><strong id="gidAdminSignedIn">Administrator file verified</strong><button id="gidSignOut" class="secondary" type="button">Sign out</button></div>
@@ -549,7 +549,6 @@
   async function verifyFile(){
     const file=$('gidAdminFile').files&&$('gidAdminFile').files[0];
     if(!file){status('Select the administrator .py file first.',true);return;}
-    if(file.name!=='GID-DRAGON-7K4Q9M2X-ROOT-ACCESS.py'){status('Incorrect filename. Select GID-DRAGON-7K4Q9M2X-ROOT-ACCESS.py.',true);return;}
     if(file.size<1||file.size>300000){status('The selected file has an invalid size.',true);return;}
     if(!window.crypto||!crypto.subtle){status('Secure file verification is unavailable in this browser.',true);return;}
     $('gidVerifyFile').disabled=true;
